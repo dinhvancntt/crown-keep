@@ -1,0 +1,7 @@
+{
+  "appId": "com.crownkeep.game",
+  "appName": "Crown Keep",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#7dc95e" },
+  "ios": { "backgroundColor": "#7dc95e", "contentInset": "never" }
+}

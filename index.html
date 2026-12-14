@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#7dc95e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Crown Keep</title>
+    <link rel="stylesheet" href="./main.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <div class="pill money" id="money-pill"><span class="ico">🪙</span><span id="money">0</span></div>
+      <div class="pill hero">
+        <span class="ico">🏰</span>
+        <div class="hero-col">
+          <div><span id="wave-name">Wave 1</span> <span id="hero-stars" class="stars"></span></div>
+          <div class="hp"><div id="castle-hp"></div><span id="castle-hp-txt"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="menu">
+      <button id="btn-music" aria-label="Music">🎵</button>
+      <button id="btn-sound" aria-label="Sound">🔊</button>
+      <button id="btn-settings" aria-label="Settings">⚙️</button>
+    </div>
+
+    <button id="btn-boost">📺 x2 Gold</button>
+    <button id="btn-start">⚔️ Start wave</button>
+
+    <div id="fallen" class="modal">
+      <div class="card">
+        <div class="title">💥 The castle fell!</div>
+        <div class="sub" id="fallen-sub"></div>
+        <button id="fallen-revive" class="primary">📺 Revive castle</button>
+        <button id="fallen-retry" class="secondary">Retry the wave</button>
+      </div>
+    </div>
+
+    <div id="settings" class="modal">
+      <div class="card">
+        <div class="title">⚙️ Settings</div>
+        <!-- Shown only where Google's consent rules require it (EEA/UK/CH): lets the player change their ad consent. -->
+        <button id="btn-privacy" class="primary" hidden>🛡️ Privacy options</button>
+        <button id="btn-policy" class="secondary">Privacy policy</button>
+        <button id="btn-reset" class="secondary">⟲ Reset progress</button>
+        <button id="settings-close" class="secondary">Close</button>
+      </div>
+    </div>
+
+    <div id="rush"></div>
+    <div id="toast"></div>
+    <div id="hint">Drag anywhere to move — your hero attacks by himself</div>
+    <div id="joy-base"><div id="joy-knob"></div></div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
