@@ -1,23 +1,30 @@
-﻿// All game data lives here: hero ranks, enemies, towers, waves and ad rewards.
+// All game data lives here: hero ranks, enemies, towers, waves and ad rewards.
 // Positions are world units: x = left/right, z = up/down on screen, the castle sits at (0, 0).
 
 export interface HeroTier {
   name: string; cost: number; speed: number; damage: number; range: number; interval: number; scale: number;
   shirt: number; pants: number; hair: number; accent: number; extras: string[];
+  armor?: number; shield?: number;
 }
+// Looks follow the painted portraits in public/art (hero-N.png / face-N.png).
 export const HERO_TIERS: HeroTier[] = [
   { name: 'Squire', cost: 0, speed: 5.4, damage: 10, range: 1.9, interval: 0.5, scale: 1,
-    shirt: 0x2f7bff, pants: 0x1d3f8f, hair: 0x6b3e1f, accent: 0xffffff, extras: ['sword'] },
+    shirt: 0x3d7cc9, pants: 0x6d4c2f, hair: 0x7a4a24, accent: 0x8d5a2b, extras: ['sword'] },
   { name: 'Guard', cost: 250, speed: 5.8, damage: 18, range: 2.0, interval: 0.46, scale: 1.08,
-    shirt: 0x27ae60, pants: 0x1e5631, hair: 0x6b3e1f, accent: 0xe74c3c, extras: ['helmet', 'sword'] },
+    shirt: 0x4f6b3a, pants: 0x5a3e28, hair: 0x7a4a24, accent: 0x8d5a2b, armor: 0x9aa3a8, shield: 0x6e4524,
+    extras: ['helmet', 'sword', 'shield'] },
   { name: 'Knight', cost: 900, speed: 6.2, damage: 32, range: 2.1, interval: 0.42, scale: 1.16,
-    shirt: 0x8e44ad, pants: 0x3b1d52, hair: 0x6c3483, accent: 0xc0392b, extras: ['helmet', 'cape', 'sword'] },
+    shirt: 0xa7b1b8, pants: 0x5d6870, hair: 0x5d3a1a, accent: 0xc0392b, armor: 0xbfc9ca,
+    extras: ['helmet', 'plume', 'pauldrons', 'cape', 'sword'] },
   { name: 'Paladin', cost: 2600, speed: 6.6, damage: 55, range: 2.3, interval: 0.38, scale: 1.24,
-    shirt: 0xecf0f1, pants: 0x7f8c8d, hair: 0xf1c40f, accent: 0x2980b9, extras: ['helmet', 'cape', 'sword', 'aura'] },
+    shirt: 0xe8edf0, pants: 0xb8c2c8, hair: 0xf3c64a, accent: 0x2e6fd1, armor: 0xf1c40f, shield: 0x2e6fd1,
+    extras: ['pauldrons', 'cape', 'sword', 'shield'] },
   { name: 'Hero King', cost: 7000, speed: 7.0, damage: 95, range: 2.5, interval: 0.34, scale: 1.32,
-    shirt: 0xf1c40f, pants: 0x7d6608, hair: 0xffffff, accent: 0x8e44ad, extras: ['crown', 'cape', 'wings', 'aura', 'sword'] },
+    shirt: 0xe0a81c, pants: 0x9a6b12, hair: 0x6b3e1f, accent: 0x6c3483, armor: 0xf1c40f,
+    extras: ['crown', 'fur', 'pauldrons', 'cape', 'sword', 'aura'] },
   { name: 'Legend', cost: 18000, speed: 7.5, damage: 160, range: 2.7, interval: 0.3, scale: 1.4,
-    shirt: 0x1abc9c, pants: 0x0e6655, hair: 0xf1c40f, accent: 0xe74c3c, extras: ['crown', 'cape', 'wings', 'aura', 'sword'] },
+    shirt: 0x2bb3a3, pants: 0x1d6f66, hair: 0xf1c40f, accent: 0x7d3cc8, armor: 0xf1c40f,
+    extras: ['helmet', 'crown', 'pauldrons', 'cape', 'sword', 'aura'] },
 ];
 
 export type EnemyKind = 'goblin' | 'wolf' | 'orc' | 'brute' | 'boss';

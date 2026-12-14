@@ -27,6 +27,9 @@ html, body {
 .money { font-size: 26px; min-width: 120px; transition: transform .08s; }
 .money.bump { transform: scale(1.08); }
 .hero { font-size: 15px; }
+.hero .face { width: 46px; height: 46px; margin: -6px 0 -6px -8px; border-radius: 50%; object-fit: cover;
+  background: radial-gradient(circle at 50% 40%, #fff6d6, #f4c95d); border: 3px solid #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .hero .stars { color: #ffd43b; letter-spacing: 1px; }
 .hero .stats { font-size: 12px; font-weight: 600; opacity: .9; }
 

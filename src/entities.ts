@@ -28,7 +28,7 @@ export class Hero {
     this.tier = t;
     const d = HERO_TIERS[t];
     const old = this.char?.root;
-    this.char = buildCharacter({ shirt: d.shirt, pants: d.pants, hair: d.hair, accent: d.accent, extras: d.extras, scale: d.scale, hairStyle: 'spiky' });
+    this.char = buildCharacter({ shirt: d.shirt, pants: d.pants, hair: d.hair, accent: d.accent, extras: d.extras, scale: d.scale, hairStyle: 'spiky', armor: d.armor, shield: d.shield });
     this.char.root.position.copy(this.pos);
     this.char.root.rotation.y = this.heading;
     this.char.root.add(this.slash);

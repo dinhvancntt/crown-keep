@@ -532,7 +532,7 @@ export class Game {
     };
     // next tower spot to build
     const next = SLOTS.find((s) => !this.towers.has(s.id));
-    if (next) add(`build:${next.id}`, next.x, next.z, TOWERS[next.kind].icon, `${TOWERS[next.kind].name} tower`, next.cost);
+    if (next) add(`build:${next.id}`, next.x, next.z, `art:tower-${next.kind}`, `${TOWERS[next.kind].name} tower`, next.cost);
     // upgrades for built towers sit just outside them
     for (const t of this.towers.values()) {
       if (t.level >= TOWER_MAX_LEVEL) continue;
@@ -541,7 +541,7 @@ export class Game {
       add(`up:${t.slot.id}:${t.level}`, ux, uz, '⬆️', `${TOWERS[t.slot.kind].name} Lv${t.level + 1}`, towerUpgradeCost(t.slot, t.level), 2);
     }
     const nt = this.hero.tier + 1;
-    if (nt < HERO_TIERS.length) add(`hero:${nt}`, HERO_PAD.x, HERO_PAD.z, '⭐', HERO_TIERS[nt].name, HERO_TIERS[nt].cost, 2.2);
+    if (nt < HERO_TIERS.length) add(`hero:${nt}`, HERO_PAD.x, HERO_PAD.z, `art:hero-${nt}`, HERO_TIERS[nt].name, HERO_TIERS[nt].cost, 2.2);
     if (this.fort < FORT_HP.length) add(`fort:${this.fort + 1}`, FORT_PAD.x, FORT_PAD.z, '🧱', `Walls ${FORT_HP[this.fort]}hp`, fortCost(this.fort), 2.2);
   }
 

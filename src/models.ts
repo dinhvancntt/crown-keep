@@ -57,6 +57,10 @@ export function part(
 export interface CharStyle {
   shirt: number; pants: number; hair: number; skin?: number;
   hairStyle?: 'spiky' | 'round' | 'cap'; scale?: number; extras?: string[]; accent?: number;
+  /** Metal colour for shoulder plates (extra 'pauldrons'), shield (extra 'shield') and helmet. */
+  armor?: number;
+  /** Face colour of the shield (extra 'shield'). */
+  shield?: number;
 }
 export interface Character {
   root: THREE.Group; body: THREE.Group;
@@ -103,6 +107,32 @@ export function buildCharacter(s: CharStyle): Character {
   };
   const armL = mkArm(0.36);
   const armR = mkArm(-0.36);
+  const armor = s.armor ?? 0xbfc9ca;
+  const metal = { metal: 0.7, rough: 0.3 };
+
+  if (ex.has('pauldrons')) {
+    // rounded shoulder plates riding on the arms
+    for (const a of [armL, armR]) {
+      a.add(part(G.hemi, armor, 0.17, 0.14, 0.18, 0, 0.02, 0, metal));
+      a.add(part(G.sphere, accent, 0.04, 0.04, 0.04, 0, 0.15, 0.08, metal));
+    }
+  }
+  if (ex.has('shield')) {
+    // round shield on the off-hand, angled forward-out so it reads from the camera
+    const sg = new THREE.Group();
+    sg.position.set(-0.08, -0.3, 0.1);
+    sg.rotation.y = -0.75;
+    const face = part(G.cyl, s.shield ?? 0x8d5a2b, 0.27, 0.05, 0.27);
+    face.rotation.x = Math.PI / 2;
+    const rim = part(G.cyl, armor, 0.3, 0.035, 0.3, 0, 0, -0.012, metal);
+    rim.rotation.x = Math.PI / 2;
+    sg.add(face, rim, part(G.sphere, armor, 0.07, 0.07, 0.05, 0, 0, 0.03, metal));
+    armR.add(sg);
+  }
+  if (ex.has('fur')) {
+    // royal fur collar
+    body.add(part(G.sphere, 0xf8f9fa, 0.36, 0.1, 0.3, 0, 1.33, -0.02, { rough: 1 }));
+  }
 
   const head = new THREE.Group();
   head.position.set(0, 1.62, 0);
@@ -114,11 +144,20 @@ export function buildCharacter(s: CharStyle): Character {
   head.add(part(G.sphere, 0xf59c9c, 0.05, 0.03, 0.02, -0.18, -0.07, 0.24));
 
   if (ex.has('helmet')) {
-    const h = part(G.hemi, 0xbfc9ca, 0.34, 0.34, 0.34, 0, 0.02, 0, { metal: 0.6, rough: 0.3 });
+    const h = part(G.hemi, armor, 0.34, 0.34, 0.34, 0, 0.02, 0, { metal: 0.6, rough: 0.3 });
     h.rotation.x = -0.2;
     head.add(h);
-    head.add(part(G.box, accent, 0.06, 0.2, 0.42, 0, 0.36, -0.04));
-    head.add(part(G.box, 0xbfc9ca, 0.05, 0.16, 0.03, 0, 0.02, 0.31, { metal: 0.6, rough: 0.3 }));
+    if (ex.has('plume')) {
+      // knight's feather plume sweeping back off the top of the helmet
+      for (let i = 0; i < 4; i++) {
+        const f = part(G.sphere, accent, 0.08 - i * 0.008, 0.2, 0.08, 0, 0.42 - i * 0.03, -0.06 - i * 0.11);
+        f.rotation.x = -0.5 - i * 0.35;
+        head.add(f);
+      }
+    } else if (!ex.has('crown')) {
+      head.add(part(G.box, accent, 0.06, 0.2, 0.42, 0, 0.36, -0.04));
+    }
+    head.add(part(G.box, armor, 0.05, 0.16, 0.03, 0, 0.02, 0.31, { metal: 0.6, rough: 0.3 }));
   } else {
     const style = s.hairStyle ?? 'spiky';
     const capColor = style === 'cap' ? accent : s.hair;

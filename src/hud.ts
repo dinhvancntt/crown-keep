@@ -9,6 +9,7 @@ export class Hud {
   private moneyPill = $('money-pill');
   private waveName = $('wave-name');
   private stars = $('hero-stars');
+  private face = $('hero-face');
   private hp = $('castle-hp');
   private hpTxt = $('castle-hp-txt');
   private toastEl = $('toast');
@@ -41,6 +42,7 @@ export class Hud {
   setHeroTier(t: number) {
     this.stars.textContent = '★'.repeat(t + 1);
     this.stars.title = HERO_TIERS[t].name;
+    (this.face as HTMLImageElement).src = `./art/face-${t}.png`;
   }
   setCastle(hp: number, max: number) {
     const k = Math.max(0, hp / max);

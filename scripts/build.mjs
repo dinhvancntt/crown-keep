@@ -2,7 +2,7 @@
 //   node scripts/build.mjs          -> production build into dist/
 //   node scripts/build.mjs --serve  -> dev server with live rebuild (http://localhost:5173)
 import * as esbuild from 'esbuild';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 
 const serve = process.argv.includes('--serve');
@@ -11,6 +11,8 @@ const outdir = 'dist';
 rmSync(outdir, { recursive: true, force: true });
 mkdirSync(outdir, { recursive: true });
 copyFileSync('index.html', `${outdir}/index.html`);
+// static assets (painted art etc.) are served from the web root
+if (existsSync('public')) cpSync('public', outdir, { recursive: true });
 
 const options = {
   entryPoints: { main: 'src/main.ts' },

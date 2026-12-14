@@ -54,6 +54,18 @@ export function zoneOutline(w: number, d: number): THREE.Mesh {
   return m;
 }
 
+const artCache = new Map<string, HTMLImageElement>();
+/** Painted PNG from public/art (e.g. 'tower-archer', 'face-2'), loaded once and shared. */
+export function artImage(name: string): HTMLImageElement {
+  let img = artCache.get(name);
+  if (!img) {
+    img = new Image();
+    img.src = `./art/${name}.png`;
+    artCache.set(name, img);
+  }
+  return img;
+}
+
 /** Ground pad that shows what will be unlocked and how much money is still needed. */
 export class PadVisual {
   readonly mesh: THREE.Mesh;
@@ -93,9 +105,21 @@ export class PadVisual {
     c.setLineDash([]);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `76px ${EMOJI_FONT}`;
     c.fillStyle = '#fff';
-    c.fillText(icon, 128, 86);
+    const img = icon.startsWith('art:') ? artImage(icon.slice(4)) : null;
+    if (img) {
+      if (img.complete && img.naturalWidth) {
+        // painted icon, fitted into a 118px box centred where the emoji used to sit
+        const k = 118 / Math.max(img.naturalWidth, img.naturalHeight);
+        const w = img.naturalWidth * k, h = img.naturalHeight * k;
+        c.drawImage(img, 128 - w / 2, 88 - h / 2 - 8, w, h);
+      } else {
+        img.addEventListener('load', () => this.draw(icon, title, remaining, total), { once: true });
+      }
+    } else {
+      c.font = `76px ${EMOJI_FONT}`;
+      c.fillText(icon, 128, 86);
+    }
     const txt = '$' + fmt(remaining);
     c.font = `bold 56px ${TEXT_FONT}`;
     c.lineWidth = 8;
