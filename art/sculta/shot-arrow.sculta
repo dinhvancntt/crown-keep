@@ -1,0 +1,6 @@
+smooth(50)
+p0 = cyl(0.025, 0.72, segs=6) | rot(90,0,0) | move(0,0,0) | mat("m9a6b3fm", color=(0.6039,0.4196,0.2471)) | group("body", pivot=(0,0,0))
+p1 = cone(0.075, 0.004, 0.2, segs=5) | rot(90,0,0) | move(0,-0.44,0) | mat("me6edf5m", color=(0.902,0.9294,0.9608), metallic=0.8, roughness=0.35) | group("body", pivot=(0,0,0))
+p2 = extrude2d([(0.18,0.01),(0.38,0.01),(0.42,0.1),(0.26,0.1)], -0.007, 0.007, plane="yz") | rot(0,0,0) | mat("m3b7fc9m", color=(0.2314,0.498,0.7882)) | group("body", pivot=(0,0,0))
+p3 = extrude2d([(0.18,0.01),(0.38,0.01),(0.42,0.1),(0.26,0.1)], -0.007, 0.007, plane="yz") | rot(0,120,0) | mat("mf4f4f4m", color=(0.9569,0.9569,0.9569)) | group("body", pivot=(0,0,0))
+p4 = extrude2d([(0.18,0.01),(0.38,0.01),(0.42,0.1),(0.26,0.1)], -0.007, 0.007, plane="yz") | rot(0,240,0) | mat("mf4f4f4m", color=(0.9569,0.9569,0.9569)) | group("body", pivot=(0,0,0))

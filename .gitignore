@@ -9,3 +9,6 @@ dist/
 *.jks
 *.keystore
 *.aab
+
+# Large 3D originals (65-120 MB each), kept on this machine only
+art/glb-in/

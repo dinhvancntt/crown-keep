@@ -1,0 +1,5 @@
+smooth(50)
+p0 = icosphere(1, subdiv=1) | flat() | scale(0.5,0.42,0.4) | rot(22.7808,24.2579,85.2028) | move(0,0,0.2) | mat("m9b978fm", color=(0.6078,0.5922,0.5608)) | group("body", pivot=(0,0,0))
+p1 = icosphere(1, subdiv=1) | flat() | scale(0.28,0.26,0.24) | rot(26.6928,63.7733,46.8977) | move(0.45,-0.18,0.1) | mat("m8a877fm", color=(0.5412,0.5294,0.498)) | group("body", pivot=(0,0,0))
+p2 = icosphere(1, subdiv=1) | flat() | scale(0.17,0.15,0.14) | rot(27.842,85.5689,80.212) | move(-0.42,-0.26,0.06) | mat("ma7a297m", color=(0.6549,0.6353,0.5922)) | group("body", pivot=(0,0,0))
+p3 = icosphere(1, subdiv=1) | flat() | scale(0.36,0.3,0.16) | rot(9.8578,68.4589,78.2371) | move(0,0.02,0.5) | mat("mf4f9ffm", color=(0.9569,0.9765,1)) | group("snow", pivot=(0,0,0))

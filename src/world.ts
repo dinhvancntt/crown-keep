@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { G, part, mat, buildTree, buildBush } from './models';
+import { modelMesh, node, scatter, spawnModel, type Placement } from './assets';
 import { mulberry32 } from './util';
 import { SPAWN_RADIUS, ARENA, type TowerKind } from './config';
 import { XMAS } from './season';
@@ -47,126 +47,94 @@ export function buildEnvironment(scene: THREE.Scene) {
   plaza.receiveShadow = true;
   scene.add(plaza);
 
+  const nearGate = (a: number, gap: number) => GATES.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < gap);
+  const hide = XMAS ? [] : ['snow'];
+  const at = (a: number, r: number, scale: number, rot: number, tint = 1): Placement => ({ x: Math.sin(a) * r, z: -Math.cos(a) * r, rot, scale, tint });
+  const rnd = mulberry32(7);
+
   // Low stone wall around the arena, with gaps at the gates.
-  const stones = new THREE.Group();
-  const R = ARENA + 1.3;
-  for (let i = 0; i < 140; i++) {
-    const a = (i / 140) * Math.PI * 2;
-    const nearGate = GATES.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.13);
-    if (nearGate) continue;
-    const s = 0.55 + ((i * 37) % 7) * 0.04;
-    stones.add(part(G.ico, i % 3 ? 0x9e9e9e : 0x8a8a8a, s, s * 0.8, s, Math.sin(a) * R, s * 0.35, -Math.cos(a) * R, { flat: true }));
+  const R = ARENA + 1.3, PIECES = 68;
+  const wall: Placement[] = [];
+  for (let i = 0; i < PIECES; i++) {
+    const a = ((i + 0.5) / PIECES) * Math.PI * 2;
+    if (!nearGate(a, 0.15)) wall.push(at(a, R, 1, -a + (i % 2 ? Math.PI : 0), 0.92 + rnd() * 0.12));
   }
-  scene.add(stones);
+  scatter(scene, 'wall', wall, { hide });
 
   GATES.forEach((_, i) => scene.add(buildGate(i)));
 
-  const rnd = mulberry32(7);
-  for (let i = 0; i < 70; i++) {
+  // forest outside the wall
+  const plants: Record<'tree-oak' | 'tree-pine' | 'bush' | 'rock' | 'flowers', Placement[]> = { 'tree-oak': [], 'tree-pine': [], bush: [], rock: [], flowers: [] };
+  for (let i = 0; i < 95; i++) {
     const a = rnd() * Math.PI * 2;
-    if (GATES.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.25)) continue;
-    const r = ARENA + 3 + rnd() * 14;
-    const t = rnd() < 0.7 ? buildTree(rnd) : buildBush(rnd);
-    t.position.set(Math.sin(a) * r, 0, -Math.cos(a) * r);
-    scene.add(t);
+    if (nearGate(a, 0.25)) continue;
+    const u = rnd(), kind = u < 0.4 ? 'tree-oak' : u < 0.75 ? 'tree-pine' : u < 0.92 ? 'bush' : 'rock';
+    const s = kind === 'tree-oak' || kind === 'tree-pine' ? 1.05 + rnd() * 0.65 : 0.8 + rnd() * 0.6;
+    plants[kind].push(at(a, ARENA + 3 + rnd() * 14, s, rnd() * Math.PI * 2, 0.85 + rnd() * 0.25));
   }
-  // a few bushes and flowers inside the field for colour
-  for (let i = 0; i < 18; i++) {
+  // a few bushes, rocks and flowers inside the field for colour
+  for (let i = 0; i < 46; i++) {
     const a = rnd() * Math.PI * 2;
-    if (GATES.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.3)) continue;
-    const r = 10 + rnd() * 9;
-    const b = buildBush(rnd);
-    b.scale.multiplyScalar(0.6);
-    b.position.set(Math.sin(a) * r, 0, -Math.cos(a) * r);
-    scene.add(b);
+    if (nearGate(a, 0.3)) continue;
+    const u = rnd(), kind = u < 0.28 ? 'bush' : u < 0.45 ? 'rock' : 'flowers';
+    if (kind === 'flowers' && XMAS) continue;
+    plants[kind].push(at(a, 11.5 + rnd() * 8, kind === 'flowers' ? 1 + rnd() * 0.4 : 0.5 + rnd() * 0.3, rnd() * Math.PI * 2, 0.92 + rnd() * 0.15));
+  }
+  for (const [name, list] of Object.entries(plants) as [keyof typeof plants, Placement[]][]) {
+    scatter(scene, name, list, { hide, shadows: name !== 'flowers' });
   }
 }
 
+const portals: THREE.Object3D[] = [];
+/** Turns the swirls in the monster gates. */
+export function updateGates(dt: number) { for (const p of portals) p.rotation.z += dt * 1.1; }
+
 function buildGate(i: number) {
-  const g = new THREE.Group();
-  const stone = 0x7f8c8d;
-  g.add(part(G.box, stone, 0.9, 3.2, 0.9, -1.8, 1.6, 0), part(G.box, stone, 0.9, 3.2, 0.9, 1.8, 1.6, 0));
-  g.add(part(G.box, 0x6c7a7b, 4.5, 0.7, 1, 0, 3.4, 0));
-  g.add(part(G.cone, 0xc0392b, 0.7, 0.9, 0.7, -1.8, 3.65, 0), part(G.cone, 0xc0392b, 0.7, 0.9, 0.7, 1.8, 3.65, 0));
-  // spooky purple glow where monsters come out
-  const glow = part(G.cyl, 0x9b59b6, 1.4, 0.04, 1.4, 0, 0.02, 0, { emissive: 0x6c3483, ei: 0.8, opacity: 0.55 });
-  glow.castShadow = false;
+  const g = spawnModel('gate');
+  portals.push(node(g, 'portal'));
+  // purple light on the ground where monsters come out
+  const glow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.7, 28),
+    new THREE.MeshBasicMaterial({ color: 0x9b4de0, transparent: true, opacity: 0.4, depthWrite: false }),
+  );
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(0, 0.02, 0.7);
   g.add(glow);
-  const p = gatePos(i, SPAWN_RADIUS + 0.5);
-  g.position.copy(p);
+  g.position.copy(gatePos(i, SPAWN_RADIUS + 0.5));
   g.rotation.y = -GATES[i];
   return g;
 }
 
 /** The castle in the middle. Its flag waves and the whole thing shakes when hit. */
 export function buildCastle() {
-  const g = new THREE.Group();
-  const wall = XMAS ? 0xdfe6e9 : 0xd6d0c4;
-  const dark = 0xa59f92;
-  g.add(part(G.cyl8, wall, 2.2, 1.6, 2.2, 0, 0.8, 0, { flat: true }));
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    g.add(part(G.box, dark, 0.45, 0.4, 0.45, Math.sin(a) * 2.05, 1.8, Math.cos(a) * 2.05));
-  }
-  g.add(part(G.cyl8, wall, 1.25, 2.4, 1.25, 0, 2.6, 0, { flat: true }));
-  g.add(part(G.cone, 0x2e86de, 1.55, 1.4, 1.55, 0, 4.5, 0));
-  for (const [x, z] of [[1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [-1.6, -1.6]]) {
-    g.add(part(G.cyl8, wall, 0.55, 2.4, 0.55, x, 1.2, z, { flat: true }));
-    g.add(part(G.cone, 0xc0392b, 0.7, 0.9, 0.7, x, 2.85, z));
-  }
-  g.add(part(G.box, 0x6b4423, 0.9, 1.1, 0.2, 0, 0.55, 2.15));
-  g.add(part(G.hemi, 0x6b4423, 0.45, 0.4, 0.1, 0, 1.1, 2.15));
-  g.add(part(G.box, 0x2c3e50, 0.25, 0.35, 0.1, 0, 2.9, 1.24, { emissive: 0xf1c40f, ei: 0.3 }));
-  g.add(part(G.cyl, 0x5d4037, 0.04, 1.4, 0.04, 0, 5.8, 0));
-  const flag = part(G.box, 0xf1c40f, 0.8, 0.5, 0.03, 0.42, 6.2, 0);
-  g.add(flag);
-  return { group: g, flag };
+  const group = spawnModel('castle');
+  return { group, flag: node(group, 'flag') };
 }
 
-/** Tower model per kind; taller and shinier at higher levels. */
+/** Where shots leave each tower (height at full size). */
+const MUZZLE: Record<TowerKind, number> = { archer: 2.17, cannon: 2.2, mage: 3.7 };
+
+/** Tower model per kind. Higher levels add parts (banners, gold, crystals...) and make it a bit bigger. */
 export function buildTower(kind: TowerKind, level: number) {
-  const g = new THREE.Group();
-  const h = 1.6 + level * 0.25;
-  const stone = 0xbdb5a6;
-  let head = new THREE.Object3D();
-  if (kind === 'archer') {
-    g.add(part(G.cyl8, 0x8d5a2b, 0.75, h, 0.75, 0, h / 2, 0, { flat: true }));
-    g.add(part(G.cyl8, 0xa0522d, 1.0, 0.25, 1.0, 0, h + 0.1, 0, { flat: true }));
-    g.add(part(G.cone, 0x2e86de, 1.1, 0.9, 1.1, 0, h + 1.25, 0));
-    for (const [x, z] of [[0.75, 0.75], [-0.75, 0.75], [0.75, -0.75], [-0.75, -0.75]]) g.add(part(G.cyl, 0x6b4423, 0.06, 0.8, 0.06, x, h + 0.6, z));
-    head = part(G.sphere, 0x2e86de, 0.18, 0.18, 0.18, 0, h + 0.45, 0);
-    g.add(head);
-  } else if (kind === 'cannon') {
-    g.add(part(G.cyl8, stone, 0.95, h * 0.8, 0.95, 0, h * 0.4, 0, { flat: true }));
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      g.add(part(G.box, 0x9e9686, 0.32, 0.35, 0.32, Math.sin(a) * 0.85, h * 0.8 + 0.15, Math.cos(a) * 0.85));
-    }
-    head = new THREE.Group();
-    head.position.y = h * 0.8 + 0.25;
-    const barrel = part(G.cyl, 0x2d3436, 0.25, 1.1, 0.25, 0, 0.1, 0.35, { metal: 0.6, rough: 0.4 });
-    barrel.rotation.x = Math.PI / 2 - 0.35;
-    head.add(barrel, part(G.sphere, 0x2d3436, 0.35, 0.3, 0.35, 0, 0, 0, { metal: 0.5, rough: 0.4 }));
-    g.add(head);
-  } else {
-    g.add(part(G.cyl8, 0x6c5ce7, 0.6, h, 0.6, 0, h / 2, 0, { flat: true }));
-    g.add(part(G.cone, 0x4834d4, 0.85, 1.3, 0.85, 0, h + 0.65, 0));
-    head = part(G.octa, 0xa29bfe, 0.32, 0.45, 0.32, 0, h + 1.75, 0, { emissive: 0x8e44ad, ei: 0.9 });
-    g.add(head);
+  const group = new THREE.Group();
+  const m = spawnModel(`tower-${kind}`);
+  const head = node(m, 'head');
+  for (const o of [...m.children]) {
+    const lv = /lv(\d)$/.exec(o.name);
+    if (!lv) continue;
+    if (Number(lv[1]) > level) o.removeFromParent();
+    // these parts turn together with the head and share its pivot
+    else if (o.name.startsWith('head-')) { o.position.set(0, 0, 0); head.add(o); }
   }
-  // base ring shows level: gold stones per level
-  for (let i = 0; i < level; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    g.add(part(G.sphere, 0xf1c40f, 0.12, 0.12, 0.12, Math.sin(a) * 1.05, 0.12, Math.cos(a) * 1.05, { emissive: 0xf39c12, ei: 0.4 }));
-  }
-  return { group: g, head, top: h + 0.6 };
+  const s = 0.88 + level * 0.05;
+  m.scale.setScalar(s);
+  group.add(m); // the outer group is free for the pop-in animation
+  return { group, head, top: MUZZLE[kind] * s };
 }
 
-const coinGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.07, 14);
 export function makeCoin() {
-  const m = new THREE.Mesh(coinGeo, mat(0xf1c40f, { emissive: 0xb7950b, ei: 0.35, metal: 0.4, rough: 0.35 }));
+  const m = modelMesh('coin');
   m.rotation.x = Math.PI / 2;
-  m.castShadow = true;
   return m;
 }
 

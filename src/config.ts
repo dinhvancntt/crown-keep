@@ -3,42 +3,28 @@
 
 export interface HeroTier {
   name: string; cost: number; speed: number; damage: number; range: number; interval: number; scale: number;
-  shirt: number; pants: number; hair: number; accent: number; extras: string[];
-  armor?: number; shield?: number;
 }
-// Looks follow the painted portraits in public/art (hero-N.png / face-N.png).
+// Index N uses the model public/models/hero-N.glb and the portraits public/art/hero-N.png and face-N.png.
 export const HERO_TIERS: HeroTier[] = [
-  { name: 'Squire', cost: 0, speed: 5.4, damage: 10, range: 1.9, interval: 0.5, scale: 1,
-    shirt: 0x3d7cc9, pants: 0x6d4c2f, hair: 0x7a4a24, accent: 0x8d5a2b, extras: ['sword'] },
-  { name: 'Guard', cost: 250, speed: 5.8, damage: 18, range: 2.0, interval: 0.46, scale: 1.08,
-    shirt: 0x4f6b3a, pants: 0x5a3e28, hair: 0x7a4a24, accent: 0x8d5a2b, armor: 0x9aa3a8, shield: 0x6e4524,
-    extras: ['helmet', 'sword', 'shield'] },
-  { name: 'Knight', cost: 900, speed: 6.2, damage: 32, range: 2.1, interval: 0.42, scale: 1.16,
-    shirt: 0xa7b1b8, pants: 0x5d6870, hair: 0x5d3a1a, accent: 0xc0392b, armor: 0xbfc9ca,
-    extras: ['helmet', 'plume', 'pauldrons', 'cape', 'sword'] },
-  { name: 'Paladin', cost: 2600, speed: 6.6, damage: 55, range: 2.3, interval: 0.38, scale: 1.24,
-    shirt: 0xe8edf0, pants: 0xb8c2c8, hair: 0xf3c64a, accent: 0x2e6fd1, armor: 0xf1c40f, shield: 0x2e6fd1,
-    extras: ['pauldrons', 'cape', 'sword', 'shield'] },
-  { name: 'Hero King', cost: 7000, speed: 7.0, damage: 95, range: 2.5, interval: 0.34, scale: 1.32,
-    shirt: 0xe0a81c, pants: 0x9a6b12, hair: 0x6b3e1f, accent: 0x6c3483, armor: 0xf1c40f,
-    extras: ['crown', 'fur', 'pauldrons', 'cape', 'sword', 'aura'] },
-  { name: 'Legend', cost: 18000, speed: 7.5, damage: 160, range: 2.7, interval: 0.3, scale: 1.4,
-    shirt: 0x2bb3a3, pants: 0x1d6f66, hair: 0xf1c40f, accent: 0x7d3cc8, armor: 0xf1c40f,
-    extras: ['helmet', 'crown', 'pauldrons', 'cape', 'sword', 'aura'] },
+  { name: 'Squire', cost: 0, speed: 5.4, damage: 10, range: 1.9, interval: 0.5, scale: 1 },
+  { name: 'Guard', cost: 250, speed: 5.8, damage: 18, range: 2.0, interval: 0.46, scale: 1.08 },
+  { name: 'Knight', cost: 900, speed: 6.2, damage: 32, range: 2.1, interval: 0.42, scale: 1.16 },
+  { name: 'Paladin', cost: 2600, speed: 6.6, damage: 55, range: 2.3, interval: 0.38, scale: 1.24 },
+  { name: 'Hero King', cost: 7000, speed: 7.0, damage: 95, range: 2.5, interval: 0.34, scale: 1.32 },
+  { name: 'Legend', cost: 18000, speed: 7.5, damage: 160, range: 2.7, interval: 0.3, scale: 1.4 },
 ];
 
 export type EnemyKind = 'goblin' | 'wolf' | 'orc' | 'brute' | 'boss';
 export interface EnemyDef {
-  hp: number; speed: number; dps: number; gold: number; scale: number;
-  skin: number; shirt: number; pants: number; hair: number; extras: string[]; first: number;
+  hp: number; speed: number; dps: number; gold: number; scale: number; first: number; puff: number[];
 }
-/** first = the first wave this enemy can show up in */
+/** first = the first wave this enemy can show up in; puff = colours of the burst when it dies */
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  goblin: { hp: 22, speed: 2.0, dps: 3, gold: 3, scale: 0.75, skin: 0x7fc24a, shirt: 0x6b4423, pants: 0x3e2a14, hair: 0x2d4a14, extras: [], first: 1 },
-  wolf: { hp: 16, speed: 3.6, dps: 2, gold: 3, scale: 0.7, skin: 0x9aa0a6, shirt: 0x5d6166, pants: 0x3c3f42, hair: 0x2f3236, extras: [], first: 3 },
-  orc: { hp: 60, speed: 1.6, dps: 6, gold: 7, scale: 0.95, skin: 0x4e8a3a, shirt: 0x8b2e2e, pants: 0x3a2a1a, hair: 0x1b2e12, extras: ['helmet'], first: 4 },
-  brute: { hp: 170, speed: 1.15, dps: 14, gold: 16, scale: 1.25, skin: 0x5e7a3a, shirt: 0x4a4a4a, pants: 0x2a2a2a, hair: 0x1b2e12, extras: ['helmet', 'sword'], first: 7 },
-  boss: { hp: 600, speed: 0.95, dps: 30, gold: 120, scale: 1.8, skin: 0x8e3b3b, shirt: 0x2c1a3a, pants: 0x1a1022, hair: 0x111111, extras: ['crown', 'cape', 'sword', 'aura'], first: 5 },
+  goblin: { hp: 22, speed: 2.0, dps: 3, gold: 3, scale: 0.75, first: 1, puff: [0x7cc142, 0x7b4a2a] },
+  wolf: { hp: 16, speed: 3.6, dps: 2, gold: 3, scale: 0.7, first: 3, puff: [0x70788a, 0xb4b9c4] },
+  orc: { hp: 60, speed: 1.6, dps: 6, gold: 7, scale: 0.95, first: 4, puff: [0x5b9440, 0x9e2b2b] },
+  brute: { hp: 170, speed: 1.15, dps: 14, gold: 16, scale: 1.25, first: 7, puff: [0x8d9a5c, 0x4a4f58] },
+  boss: { hp: 600, speed: 0.95, dps: 30, gold: 120, scale: 1.8, first: 5, puff: [0xa83232, 0x3b3050] },
 };
 
 /** Every wave is tougher: enemy hp is multiplied by this to the power of (wave - 1). */

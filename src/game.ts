@@ -5,8 +5,8 @@ import {
   waveSize, waveBonus, towerUpgradeCost, fortCost, type EnemyKind, type SlotDef,
 } from './config';
 import { Hero, Enemy } from './entities';
-import { buildEnvironment, buildCastle, buildTower, makeCoin, gatePos, gatesOpen } from './world';
-import { buildArrow, part, G } from './models';
+import { buildEnvironment, buildCastle, buildTower, makeCoin, gatePos, gatesOpen, updateGates } from './world';
+import { setReflections, spawnModel } from './assets';
 import { Input } from './input';
 import { Pad } from './pad';
 import { Hud } from './hud';
@@ -45,8 +45,8 @@ export class Game {
   private readonly input: Input;
   private readonly hud = new Hud();
   private readonly hero: Hero;
-  private readonly castle: { group: THREE.Group; flag: THREE.Mesh };
-  private readonly arrow = buildArrow();
+  private readonly castle: { group: THREE.Group; flag: THREE.Object3D };
+  private readonly arrow = spawnModel('pointer');
   private snow?: ReturnType<typeof buildSnow>;
 
   private money = START_GOLD;
@@ -83,11 +83,12 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
+    setReflections(this.renderer);
 
     const sky = XMAS ? 0xc4dfec : 0x9ad7f0;
     this.scene.background = new THREE.Color(sky);
     this.scene.fog = new THREE.Fog(sky, 55, 110);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9c7a4f, 1.2));
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb59a72, 1.45));
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     const sc = this.sun.shadow.camera;
@@ -357,7 +358,7 @@ export class Game {
 
   private kill(e: Enemy) {
     sfx.die();
-    burst(e.pos.clone().setY(0.8), [e.def.skin, e.def.shirt, 0xffffff], e.kind === 'boss' ? 40 : 12, e.kind === 'boss' ? 8 : 4);
+    burst(e.pos.clone().setY(0.8), [...e.def.puff, 0xffffff], e.kind === 'boss' ? 40 : 12, e.kind === 'boss' ? 8 : 4);
     const total = Math.max(1, Math.round(e.gold * this.goldMult));
     const n = Math.min(e.kind === 'boss' ? 12 : 4, total);
     for (let i = 0; i < n; i++) {
@@ -397,8 +398,8 @@ export class Game {
       if (!best) continue;
       t.cd = def.interval * Math.pow(0.9, t.level - 1);
       const dmg = def.damage * TOWER_DMG[t.level - 1];
-      const from = new THREE.Vector3(t.slot.x, t.top + 0.3, t.slot.z);
-      if (t.slot.kind === 'cannon') t.head.rotation.y = Math.atan2(best.pos.x - t.slot.x, best.pos.z - t.slot.z);
+      const from = new THREE.Vector3(t.slot.x, t.top, t.slot.z);
+      if (t.slot.kind !== 'mage') t.head.rotation.y = Math.atan2(best.pos.x - t.slot.x, best.pos.z - t.slot.z);
       this.fire(t.slot.kind, from, best, dmg, def.splash ?? 0, def.slow ?? 0);
     }
   }
@@ -420,20 +421,8 @@ export class Game {
       sfx.zap();
       return;
     }
-    let mesh: THREE.Object3D;
-    if (kind === 'archer') {
-      const g = new THREE.Group();
-      const shaft = part(G.cyl, 0x8d5a2b, 0.03, 0.7, 0.03);
-      shaft.rotation.x = Math.PI / 2;
-      const tip = part(G.cone, 0xdfe6e9, 0.07, 0.16, 0.07, 0, 0, 0.4);
-      tip.rotation.x = Math.PI / 2;
-      g.add(shaft, tip);
-      mesh = g;
-      sfx.arrow();
-    } else {
-      mesh = part(G.sphere, 0x2d3436, 0.22, 0.22, 0.22, 0, 0, 0, { metal: 0.5, rough: 0.4 });
-      sfx.boom();
-    }
+    const mesh = spawnModel(kind === 'archer' ? 'shot-arrow' : 'shot-ball');
+    if (kind === 'archer') sfx.arrow(); else sfx.boom();
     mesh.position.copy(from);
     this.scene.add(mesh);
     const to = target.pos.clone();
@@ -636,6 +625,7 @@ export class Game {
   }
 
   private updateCastle(dt: number) {
+    updateGates(dt);
     this.castle.flag.rotation.y = Math.sin(this.time * 3) * 0.25;
     if (this.shakeT > 0) {
       this.shakeT -= dt;
@@ -650,7 +640,7 @@ export class Game {
     this.camTarget.lerp(this.hero.pos, Math.min(1, dt * 6));
     this.camera.position.copy(this.camTarget).add(this.camOffset);
     this.camera.lookAt(this.camTarget);
-    this.sun.position.copy(this.camTarget).add(new THREE.Vector3(7, 18, 6));
+    this.sun.position.copy(this.camTarget).add(new THREE.Vector3(6, 15, 10));
     this.sun.target.position.copy(this.camTarget);
   }
 

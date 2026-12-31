@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildCharacter, animateCharacter, part, G, type Character } from './models';
+import { buildCharacter, animateCharacter, animateAttack, type Character, type CharacterName } from './models';
 import { lerpAngle } from './util';
 import { HERO_TIERS, ENEMIES, CASTLE_RADIUS, type EnemyKind } from './config';
 import { HpBar } from './world';
@@ -28,7 +28,7 @@ export class Hero {
     this.tier = t;
     const d = HERO_TIERS[t];
     const old = this.char?.root;
-    this.char = buildCharacter({ shirt: d.shirt, pants: d.pants, hair: d.hair, accent: d.accent, extras: d.extras, scale: d.scale, hairStyle: 'spiky', armor: d.armor, shield: d.shield });
+    this.char = buildCharacter(`hero-${t}` as CharacterName, d.scale);
     this.char.root.position.copy(this.pos);
     this.char.root.rotation.y = this.heading;
     this.char.root.add(this.slash);
@@ -63,7 +63,7 @@ export class Hero {
     if (this.swingT > 0) {
       this.swingT -= dt;
       const k = 1 - Math.max(0, this.swingT) / 0.22;
-      this.char.armR.rotation.x = -2.4 + k * 3.2;
+      this.char.armR!.rotation.x = -2.4 + k * 3.2;
       this.slash.rotation.z = -1.2 + k * 1.6;
       (this.slash.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - k);
     } else {
@@ -94,17 +94,7 @@ export class Enemy {
     this.pos = start.clone();
     this.maxHp = this.hp = Math.round(this.def.hp * hpMult);
     const d = this.def;
-    this.char = buildCharacter({
-      shirt: d.shirt, pants: d.pants, hair: d.hair, skin: d.skin, extras: d.extras, scale: d.scale,
-      accent: 0x111111, hairStyle: kind === 'wolf' ? 'round' : 'spiky',
-    });
-    // pointy ears + glowing eyes make them read as monsters, not villagers
-    for (const s of [-1, 1]) {
-      const ear = part(G.cone, d.skin, 0.09, 0.3, 0.07, 0.36 * s, 1.75, 0);
-      ear.rotation.z = -0.9 * s;
-      this.char.body.add(ear);
-      this.char.body.add(part(G.sphere, 0xff3b3b, 0.05, 0.05, 0.03, 0.12 * s, 1.6, 0.3, { emissive: 0xff0000, ei: 0.9 }));
-    }
+    this.char = buildCharacter(kind, d.scale);
     this.char.root.position.copy(this.pos);
     scene.add(this.char.root);
     popIn(this.char.root, 0.3, d.scale);
@@ -141,7 +131,7 @@ export class Enemy {
       this.atCastle = true;
       dmg = this.def.dps * dt;
       this.char.root.rotation.y = Math.atan2(-this.pos.x, -this.pos.z);
-      this.char.armR.rotation.x = -1.2 + Math.sin(this.t * 9) * 1.0;
+      animateAttack(this.char, this.t);
     }
     this.char.root.position.copy(this.pos);
     if (!this.atCastle) animateCharacter(this.char, true, this.phase, this.t);
